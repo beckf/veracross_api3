@@ -1,7 +1,6 @@
 import requests
 import time
 import datetime
-import time
 from urllib import parse
 
 
@@ -22,9 +21,9 @@ class Veracross:
         self.session = requests.Session()
 
         # Session Headers
-        self.session.headers.update({'Accept': 'application/json',
-                                     'X-Page-Size': str(self.page_size)
-                                     })
+        # X-Page-Size is sent per request in get_header so changes to
+        # page_size after construction take effect.
+        self.session.headers.update({'Accept': 'application/json'})
 
         # OAuth Token Expired
         self.token_expire_time = datetime.datetime.now() - datetime.timedelta(days=1)
@@ -75,11 +74,27 @@ class Veracross:
             self.bearer_token = json["access_token"]
             self.session.headers.update({'Authorization': 'Bearer ' + self.bearer_token})
 
-            self.debug_log(f"Bearer token: {self.bearer_token}")
+            self.debug_log(f"Bearer token: {self.bearer_token[:5]}...{self.bearer_token[-5:]}")
 
             return json["access_token"]
         except Exception as e:
             print(e)
+
+    def get_header(self,
+                   includevaluelists=False,
+                   page=None):
+        """
+        Build per-request headers based on additional options requested.
+        :param includevaluelists: include value lists in the response
+        :param page: page number for pagination
+        :return: dict of headers, always including X-Page-Size
+        """
+        headers = {"X-Page-Size": str(self.page_size)}
+        if includevaluelists:
+            headers["X-API-Value-Lists"] = "include"
+        if page:
+            headers["X-Page-Number"] = str(page)
+        return headers
 
     def check_rate_limit(self, headers):
         if "X-Rate-Limit-Remaining" in headers:
@@ -101,7 +116,7 @@ class Veracross:
         else:
             return False
 
-    def get(self, endpoint, parameters=None):
+    def get(self, endpoint, parameters=None, includevaluelists=False):
         """
         Get requested data from veracross api.
         :return: data
@@ -122,7 +137,7 @@ class Veracross:
 
         # Get first page
         page = 1
-        r = self.session.get(url)
+        r = self.session.get(url, headers=self.get_header(includevaluelists=includevaluelists))
 
         self.debug_log(f"V-Get HTTP Headers: {r.headers}")
         self.debug_log(f"V-Get HTTP Status Code: {r.status_code}")
@@ -146,7 +161,9 @@ class Veracross:
         while last_count >= self.page_size:
             page += 1
             r = self.session.get(url,
-                                 headers={'X-Page-Number': str(page)})
+                                 headers=self.get_header(includevaluelists=includevaluelists,
+                                                         page=page)
+                                 )
 
             self.debug_log("V-Get Page Number: {}".format(page))
             self.debug_log(f"V-Get HTTP Headers: {r.headers}")

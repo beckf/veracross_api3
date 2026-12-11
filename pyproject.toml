@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "veracross_api3"
-version = "1.0"
+dynamic = ["version"]
 authors = [
   { name="Forrest Beck", email="forrest.beck@gmail.com" },
 ]
@@ -21,3 +21,6 @@ dependencies = ["requests"]
 [project.urls]
 Homepage = "https://github.com/beckf/veracross_api3/"
 Issues = "https://github.com/beckf/veracross_api3/issues"
+
+[tool.hatch.version]
+path = "veracross_api3/__init__.py"
