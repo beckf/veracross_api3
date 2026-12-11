@@ -1,4 +1,7 @@
 # Veracross API v3 Python Library
+
+[![PyPI Downloads](https://static.pepy.tech/personalized-badge/veracross-api3?period=total&units=INTERNATIONAL_SYSTEM&left_color=BLACK&right_color=GREEN&left_text=downloads)](https://pepy.tech/projects/veracross-api3)
+
 A simple way to read and write data in the Veracross API v3 from Python.
 
 - OAuth client-credentials authentication is handled for you
